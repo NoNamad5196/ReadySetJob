@@ -6,16 +6,10 @@ const app = createApp();
 
 if (process.env.AUTO_SEED === '1') {
   try {
-    const demoUser = app.db
-      .prepare('SELECT id FROM users WHERE email = ?')
-      .get('demo@readysetjob.dev');
-
-    if (!demoUser) {
-      console.log('[ReadySetJob] Demo account not found. Seeding demo data...');
-      const { seed } = require('./db/seed');
-      seed(app.db);
-      console.log('[ReadySetJob] AUTO_SEED: demo data inserted.');
-    }
+    const { ensureDemoSeed } = require('./db/seed');
+    const action = ensureDemoSeed(app.db);
+    if (action === 'created') console.log('[ReadySetJob] AUTO_SEED: demo account created.');
+    if (action === 'refreshed') console.log('[ReadySetJob] AUTO_SEED: demo data refreshed to the current dataset.');
   } catch (err) {
     console.error('[ReadySetJob] AUTO_SEED failed:', err && err.message ? err.message : String(err));
   }

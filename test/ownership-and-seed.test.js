@@ -1,7 +1,7 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { createTestContext, signupAndLogin, loginAgent } = require('./helpers');
-const { seed } = require('../src/db/seed');
+const { seed, ensureDemoSeed, readDemoSeedVersion, DEMO_SEED_VERSION } = require('../src/db/seed');
 
 describe('Ownership Isolation and Korean Demo Seed', () => {
   let ctx;
@@ -138,5 +138,18 @@ describe('Ownership Isolation and Korean Demo Seed', () => {
     assert.match(companiesPage.text, /토스/);
     assert.match(companiesPage.text, /당근/);
     assert.match(companiesPage.text, /라인플러스/);
+  });
+
+  it('AUTO_SEED refreshes demo data built from an older dataset exactly once', () => {
+    assert.equal(ensureDemoSeed(ctx.db), 'current');
+    ctx.db.prepare("DELETE FROM external_cache WHERE source = 'demo_seed'").run();
+    const before = ctx.db.prepare('SELECT id FROM users WHERE email = ?').get('demo@readysetjob.dev').id;
+    assert.equal(ensureDemoSeed(ctx.db), 'refreshed');
+    const after = ctx.db.prepare('SELECT id FROM users WHERE email = ?').get('demo@readysetjob.dev').id;
+    assert.notEqual(after, before);
+    assert.equal(readDemoSeedVersion(ctx.db), DEMO_SEED_VERSION);
+    const count = (t) => ctx.db.prepare(`SELECT COUNT(*) AS c FROM ${t} WHERE user_id = ?`).get(after).c;
+    assert.deepEqual([count('companies'), count('job_posts'), count('applications')], [5, 6, 6]);
+    assert.equal(ensureDemoSeed(ctx.db), 'current');
   });
 });
