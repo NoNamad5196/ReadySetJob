@@ -54,7 +54,7 @@ const APPS_SPEC = [
 ];
 
 // Bump when the demo dataset changes: AUTO_SEED rebuilds the demo account once on the next boot.
-const DEMO_SEED_VERSION = '2026-12-12-slim';
+const DEMO_SEED_VERSION = '2026-12-12-reset-2';
 const DEMO_EMAIL = 'demo@readysetjob.dev';
 // The marker lives in external_cache (source/query_hash key-value) so no schema change is needed.
 const MARKER_SOURCE = 'demo_seed';
